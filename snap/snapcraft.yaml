@@ -33,10 +33,15 @@ parts:
   certbot-metadata:
     plugin: dump
     source: .
-    stage: [ setup.py, certbot-shared ]
+    stage: [ certbot-required-version.txt, certbot-shared ]
     override-pull: |
       craftctl default
       mkdir -p $SNAPCRAFT_PART_SRC/certbot-shared
+    override-build: |
+      craftctl default
+      # minimum certbot version required by the plugin, checked by the post-refresh hook
+      grep -oP '"certbot>=\K[0-9.]+' "$CRAFT_PART_SRC/pyproject.toml" > "$CRAFT_PART_INSTALL/certbot-required-version.txt"
+      test -s "$CRAFT_PART_INSTALL/certbot-required-version.txt"
 
 slots:
   certbot:
